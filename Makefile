@@ -1,6 +1,8 @@
 DISTRO ?= alpine
 HARNESS ?= pi
 UPDATE ?= no
+UPDATEALL ?= no
+
 IMAGE_NAME = $(HARNESS)$(DISTRO):dev
 DOCKERFILE_PATH = docker.$(DISTRO)
 BIN_DIR = $(HOME)/.local/bin
@@ -129,8 +131,10 @@ endif
 ifeq ($(filter $(HARNESS),$(VALID_HARNESS)),)
 	$(error Error: HARNESS must be one of [$(VALID_HARNESS)]. Received: '$(HARNESS)')
 endif
-ifeq ($(UPDATE),yes)
+ifeq ($(UPDATEALL),yes)
 	docker build --no-cache -f $(DOCKERFILE_PATH) --build-arg HARNESS=$(HARNESS) -t $(IMAGE_NAME) .
+else ifeq ($(UPDATE),yes)
+	docker build -f $(DOCKERFILE_PATH) --build-arg HARNESS=$(HARNESS) --build-arg CACHEBUST=$$(date +%s) -t $(IMAGE_NAME) .
 else
 	docker build -f $(DOCKERFILE_PATH) --build-arg HARNESS=$(HARNESS) -t $(IMAGE_NAME) .
 endif

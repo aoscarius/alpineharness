@@ -12,7 +12,7 @@ ENV LANG=C.UTF-8 \
 # Single layer for package installation and Python symlinks
 RUN apk add --no-cache \
     # Base / shell / network
-    ca-certificates curl wget bash bash-completion shadow sudo su-exec gnupg \
+    ca-certificates curl wget bash bash-completion shadow sudo su-exec gnupg openssl \
     # VCS
     git git-bash-completion \
     # Search / editing / inspection
@@ -36,6 +36,7 @@ RUN apk add --no-cache \
     && curl -fsSL https://bun.com/install | BUN_INSTALL=/usr/local bash
 
 # Install selected harness package globally via npm. Each harness has different requirements:
+ARG CACHEBUST=1
 RUN case "${HARNESS}" in \
         opencode) npm install -g opencode-ai@latest ;; \
         omp)      curl -fsSL https://omp.sh/install | sh && mv /root/.local/bin/omp /usr/bin/omp || true ;; \
