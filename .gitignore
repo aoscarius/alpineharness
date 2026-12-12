@@ -1,7 +1,11 @@
 # Folders
 .vscode/
+.home/
+.hermess/
 .opencode/
 .omp/
 .pi/
+.codex/
+.claude/
 # Files
 .env

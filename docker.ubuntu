@@ -45,13 +45,20 @@ RUN rm -f /usr/lib/python3.*/EXTERNALLY-MANAGED
 
 # Install selected harness package globally via npm or custom script
 ARG CACHEBUST=1
-RUN case "${HARNESS}" in \
-        opencode) npm install -g opencode-ai@latest ;; \
-        omp)      curl -fsSL https://omp.sh/install | sh && mv /root/.local/bin/omp /usr/bin/omp || true ;; \
-        pi|*)     npm install -g --ignore-scripts @earendil-works/pi-coding-agent ;; \
-    esac \
-    && chmod +x /usr/bin/omp 2>/dev/null || true \
-    && rm -rf /root/.npm /root/.cache /root/.local /tmp/* 2>/dev/null || true
+RUN set -e; \
+    for h in $(echo "${HARNESS:-pi}" | tr ',' ' '); do \
+        echo "Installing HARNESS: $h..."; \
+        case "$h" in \
+          codex)    npm install -g @openai/codex@latest ;; \
+          claude)   curl -fsSL https://claude.ai/install.sh | bash && cp -L /root/.local/bin/claude /usr/local/bin/claude 2>/dev/null || true ;; \
+          hermes)   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | HERMES_INSTALL_DIR=/opt/hermes-agent bash -- --non-interactive --no-gateway-service && cp -L /root/.local/bin/hermes /usr/local/bin/hermes 2>/dev/null || true ;; \
+          opencode) npm install -g opencode-ai@latest ;; \
+          omp)      curl -fsSL https://omp.sh/install | PI_INSTALL_DIR=/usr/local/bin sh ;; \
+          pi)       npm install -g --ignore-scripts @earendil-works/pi-coding-agent ;; \
+        esac \
+    done \
+    && chmod 755 /usr/local/bin/* 2>/dev/null || true \
+    && rm -rf /root/.npm /root/.cache /root/.local /root/.bun/install/cache /tmp/* /var/cache/apk/* 2>/dev/null || true
 
 # Configure default bash profile
 RUN mkdir -p /etc/profile.d && cat > /etc/profile.d/prompt.sh <<'EOF'
